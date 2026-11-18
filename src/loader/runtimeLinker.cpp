@@ -632,10 +632,6 @@ bool KytyExceptionHandler(const Common::HostException::ExceptionInfo& exception_
 	}
 
 	if (info->type == Common::HostException::ExceptionType::AccessViolation) {
-		// A guest range briefly unmapped while the emulator replaced its mapping: wait until it
-		// is mapped again, then retry the access unless the GPU tracking resolves the fault.
-		const auto transient =
-		    Libs::LibKernel::Memory::WaitForTransientUnmap(info->access_violation_vaddr);
 		using CoreAccess = Common::HostException::AccessViolationType;
 		using GpuAccess  = Libs::Graphics::PageFaultAccess;
 		GpuAccess access;
@@ -663,6 +659,11 @@ bool KytyExceptionHandler(const Common::HostException::ExceptionInfo& exception_
 			Common::DebugCounters::Add(Common::DebugCounters::Counter::GpuFaults);
 			return true;
 		}
+		// A guest range briefly unmapped while the emulator replaced its mapping: wait until it
+		// is mapped again and retry the access. A retry that then hits GPU tracking comes back
+		// here and is resolved above.
+		const auto transient =
+		    Libs::LibKernel::Memory::WaitForTransientUnmap(info->access_violation_vaddr);
 		if (transient != 0 && Libs::LibKernel::Memory::RetryTransientUnmapFault(
 		                          info->access_violation_vaddr, transient)) {
 			return true;
