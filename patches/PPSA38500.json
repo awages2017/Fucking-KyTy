@@ -1,0 +1,25 @@
+{
+    "id": "PPSA38500",
+    "name": "Grand Theft Auto VI",
+    "process": "eboot.bin",
+    "version": "01.002.001",
+    "mods": [
+        {
+            "enabled": false,
+            "name": "Bypass guest abort 0x8BD3A40 + 0x847C55A (community, upstream issue #2604, unverified)",
+            "type": "checkbox",
+            "memory": [
+                {
+                    "offset": "8BD3A40",
+                    "off": "C704250000000021D48B4DC3",
+                    "on": "C39090909090909090909090"
+                },
+                {
+                    "offset": "847C55A",
+                    "off": "C704250000000000000000CD",
+                    "on": "909090909090909090909090"
+                }
+            ]
+        }
+    ]
+}
