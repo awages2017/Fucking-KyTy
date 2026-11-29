@@ -743,15 +743,12 @@ bool MaterializeIndirectDescriptor(const ResourcePlan& program, uint32_t source_
 			count = table_size >= first + 4u
 			    ? std::min((table_size - first - 4u) / step + 1u, domain)
 			    : 0u;
-			// Bounded scalar tables (GTA V store waterfalls, #2501) may scan more rows.
-			const uint64_t row_limit =
-			    indirect.table_scalar ? MaxIndirectScalarTableRows : MaxIndirectDescriptorProbes;
-			const bool too_many = count * child_count > row_limit;
+			const bool too_many = count * child_count > MaxIndirectDescriptorProbes;
 			// Keep a bounded buffer's complete GPU-selectable table whenever it fits.
 			use_selector = buffer_selector && too_many;
 			if (use_selector) *validate_buffer_keys = true;
 			else if (child_count == 0u || (!image_heap && too_many))
-				return failed("candidate count", fmt::format("rows={} limit={}", count, row_limit));
+				return failed("candidate count", fmt::format("rows={} limit={}", count, MaxIndirectDescriptorProbes));
 		}
 		if (byte_keys && !use_selector) {
 			descriptors[resource_index] = {.dword_count = dword_count};

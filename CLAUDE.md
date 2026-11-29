@@ -24,7 +24,7 @@ history (`cherry-pick -x`).
 | PR | What it does | Why it's here |
 |----|-------------|---------------|
 | #2568 | Stub `sceVideoOutSetGlobalBlendSpace` (NID `pA8xxaySl7A`) | GTA VI calls this right before its splash-screen crash. Hash-verified. |
-| #2501 | Track GPU-selected buffer stores through a bounded descriptor table | Fixes GTA V's `ResourceTracking.cpp:653` compute crash. GTA VI hits the same error (hash `0xf0ff5e4576313e72`). Conflict resolved by hand: the row limit is applied to main's relocated `too_many` check. |
+| #2501 | Track GPU-selected buffer stores through a bounded descriptor table | Fixes GTA V's `ResourceTracking.cpp:653` compute crash. GTA VI hits the same error (hash `0xf0ff5e4576313e72`). The PR's raised row cap (`MaxIndirectScalarTableRows`) was **dropped**: it broke two upstream cap tests, and main now handles oversized buffer tables with its selector path. The scalar-table store fallback, OOB normalization and scan cache are kept. If GTA VI still fails with `candidate count rows=... limit=65536`, look here. |
 | #2599 | Lower guest CLZERO to streaming stores on CPUs without it | GTA VI traps clzero on Intel. Fewer traps means less stall, and stalls likely trip the guest watchdog. |
 | #2395 | Retry guest accesses while a mapping is briefly replaced | Fixes GTA V's RAGE "HDD Streamer" crash. Conflict: main already replaces Linux direct mappings atomically, so the guard only wraps the remaining `ReplaceFixedRangeWithReserved` path. |
 | #2394 | Honour PS5 0x10 DCC register clears | Fixes GTA V black smoke (RAGE). |
@@ -76,8 +76,8 @@ readback + tiled readback, occlusion queries, cache shaders, relaxed shader floa
 ./scripts/cachyos/run-gta6.sh "/path/to/PPSA38500-dump"
 ```
 
-Toolchain notes: upstream CI uses clang 23. Clang 18 also builds it (verified in the cloud
-container). Qt **6.8+** is required for the launcher. CachyOS's `qt6-base` is new enough.
+Toolchain notes: upstream CI uses clang 23. Clang 18 also builds it. Verified in the cloud container with all merged PRs: `kyty_emulator` builds and all 16
+upstream Linux CI test suites pass. Qt **6.8+** is required for the launcher. CachyOS's `qt6-base` is new enough.
 
 ## Next steps (on the PC)
 
